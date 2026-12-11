@@ -1,0 +1,12 @@
+# vcpkg manifest-mode dependencies
+/vcpkg_installed/
+
+# MSVC build outputs
+/*.obj
+/*.res
+/*.pdb
+/*.ilk
+/*.exe
+/*.lib
+/*.exp
+/*.pch
