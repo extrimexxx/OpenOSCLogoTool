@@ -10,9 +10,14 @@ OpenOSC Logo Tool — небольшая Windows-программа для по�
 
 Программа открывает обычные изображения, позволяет кадрировать или вписать их в формат 320×240 и сохраняет PNG с параметрами, совместимыми с ограничениями декодера OpenOSC.
 
+### Скриншот программы
+
+![Главное окно OpenOSC Logo Tool — русский интерфейс](https://raw.githubusercontent.com/extrimexxx/OpenOSCLogoTool/master/img/main_ru.png)
+
 ### Скачать готовую программу
 
-Готовый скомпилированный файл `OpenOSCLogoTool.exe` (Windows 10/11 x64) можно скачать на странице [GitHub Releases](https://github.com/extrimexxx/OpenOSCLogoTool/releases).
+Готовый скомпилированный файл `OpenOSCLogoTool.exe` (Windows 10/11 x64) 
+можно скачать на странице [GitHub Releases](https://github.com/extrimexxx/OpenOSCLogoTool/releases).
 
 ### Возможности
 
@@ -86,6 +91,7 @@ build_msvc.bat
 - `OpenOSCLogoTool.rc` — включение иконки и манифеста в EXE.
 - `build_msvc.bat` — скрипт сборки MSVC.
 - `README.md` — описание приложения, возможностей и сборки.
+- `img/main_ru.png` и `img/main_en.png` — скриншоты главного окна на русском и английском языках.
 - `zlib/include/` — заголовочные файлы Zlib.
 - `zlib/lib/libzs.lib` — статическая библиотека Zlib для линковки с MSVC.
 
@@ -101,9 +107,14 @@ OpenOSC Logo Tool is a small Windows utility for preparing a custom `logo.png` f
 
 It opens common image formats, lets you crop or fit an image into a 320×240 frame, and exports a PNG using the constraints required by the OpenOSC PNG decoder.
 
+### Application screenshot
+
+![OpenOSC Logo Tool main window — English interface](https://raw.githubusercontent.com/extrimexxx/OpenOSCLogoTool/master/img/main_en.png)
+
 ### Download the prebuilt application
 
-The ready-to-run `OpenOSCLogoTool.exe` (Windows 10/11 x64) is available on the [GitHub Releases](https://github.com/extrimexxx/OpenOSCLogoTool/releases) page.
+The ready-to-run `OpenOSCLogoTool.exe` (Windows 10/11 x64) 
+is available on the [GitHub Releases](https://github.com/extrimexxx/OpenOSCLogoTool/releases) page.
 
 ### Features
 
@@ -177,6 +188,7 @@ Please test the exported image on the target device. The tool creates a PNG with
 - `OpenOSCLogoTool.rc` — embeds the icon and manifest into the EXE.
 - `build_msvc.bat` — MSVC build script.
 - `README.md` — application, feature, and build documentation.
+- `img/main_ru.png` and `img/main_en.png` — screenshots of the main window in Russian and English.
 - `zlib/include/` — Zlib header files.
 - `zlib/lib/libzs.lib` — static Zlib library for MSVC linking.
 
