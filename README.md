@@ -16,8 +16,14 @@ OpenOSC Logo Tool — небольшая Windows-программа для по�
 
 ### Скачать готовую программу
 
-Готовый скомпилированный файл `OpenOSCLogoTool.exe` (Windows 10/11 x64) 
+Готовый скомпилированный файл `OpenOSCLogoTool.exe` (Windows 10/11 x64)
 можно скачать на странице [GitHub Releases](https://github.com/extrimexxx/OpenOSCLogoTool/releases).
+
+### Прошивка с поддержкой Custom Boot Logo
+
+Для использования пользовательского загрузочного логотипа необходима версия OpenOSC Firmware с поддержкой Custom Boot Logo.
+
+Скачать совместимую прошивку можно на странице [**[OpenOSC Releases](https://github.com/extrimexxx/OpenOSC/releases)**](https://github.com/extrimexxx/OpenOSC/releases).
 
 ### Возможности
 
@@ -113,8 +119,15 @@ It opens common image formats, lets you crop or fit an image into a 320×240 fra
 
 ### Download the prebuilt application
 
-The ready-to-run `OpenOSCLogoTool.exe` (Windows 10/11 x64) 
+The ready-to-run `OpenOSCLogoTool.exe` (Windows 10/11 x64)
 is available on the [GitHub Releases](https://github.com/extrimexxx/OpenOSCLogoTool/releases) page.
+
+### Firmware with Custom Boot Logo Support
+
+To use a custom boot logo, you need an OpenOSC Firmware version that supports the Custom Boot Logo feature.
+
+Download a compatible firmware version from the [**[OpenOSC Releases](https://github.com/extrimexxx/OpenOSC/releases)**](https://github.com/extrimexxx/OpenOSC/releases) page.
+
 
 ### Features
 
