@@ -62,7 +62,8 @@ struct UiStrings {
     const wchar_t* modeFill;
     const wchar_t* modeFit;
     const wchar_t* resetButton;
-    const wchar_t* instruction;
+    const wchar_t* instruction1;
+    const wchar_t* instruction2;
     const wchar_t* formatPng;
     const wchar_t* formatBootRgb;
     const wchar_t* saveButtonPng;
@@ -126,7 +127,8 @@ const UiStrings& S() {
         L"Заполнить кадр (обрезать лишнее)",
         L"Вписать целиком (чёрные поля)",
         L"Сбросить кадр",
-        L"В режиме кадрирования: перетаскивайте изображение мышью; колесо — масштаб. Файл можно перетащить в область предпросмотра.",
+        L"В режиме кадрирования: перетаскивайте изображение мышью; колесо — масштаб.",
+        L"Файл можно перетащить в область предпросмотра.",
         L"logo.png",
         L"BOOT.RGB",
         L"Сохранить logo.png",
@@ -147,7 +149,7 @@ const UiStrings& S() {
         L"%u×%u → 320×240 RGB24 | Zlib L%d",
         L"BOOT.RGB 320×240 RGB565 | OSCRGB1 | 150 КиБ",
         L"%u×%u → 320×240 RGB565 | BOOT.RGB",
-        L"Нажмите «Открыть изображение» или перетащите файл сюда",
+        L"Нажмите «Открыть изображение» или\nперетащите файл сюда",
         L"Изображения (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.wdp)\0*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.wdp\0Все файлы (*.*)\0*.*\0\0",
         L"Открыть изображение",
         L"Не удалось открыть изображение.\nКод ошибки: 0x%08X",
@@ -188,7 +190,8 @@ const UiStrings& S() {
         L"Fill frame (crop excess)",
         L"Fit entire image (black bars)",
         L"Reset crop",
-        L"In Fill mode: drag the image to position it; use the mouse wheel to zoom. You can drop an image onto the preview.",
+        L"In Fill mode: drag the image to position it; use the mouse wheel to zoom.",
+        L"You can drop an image onto the preview.",
         L"logo.png",
         L"BOOT.RGB",
         L"Save logo.png",
@@ -209,7 +212,7 @@ const UiStrings& S() {
         L"%u×%u → 320×240 RGB24 | Zlib L%d",
         L"BOOT.RGB 320×240 RGB565 | OSCRGB1 | 150 KiB",
         L"%u×%u → 320×240 RGB565 | BOOT.RGB",
-        L"Click “Open image” or drop a file here",
+        L"Click “Open image” or\ndrop a file here",
         L"Images (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.wdp)\0*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.wdp\0All files (*.*)\0*.*\0\0",
         L"Open image",
         L"Could not open the image.\nError code: 0x%08X",
@@ -279,6 +282,7 @@ HWND g_openButton = nullptr;
 HWND g_resetButton = nullptr;
 HWND g_saveButton = nullptr;
 HWND g_instructionLabel = nullptr;
+HWND g_instructionLabel2 = nullptr;
 HWND g_processLabel = nullptr;
 HWND g_outputTitle = nullptr;
 HWND g_outputParams = nullptr;
@@ -346,7 +350,8 @@ void ApplyLanguage() {
         g_loadedPath.empty() ? ui.noFile : g_loadedPath.c_str());
     if (g_processLabel) SetWindowTextW(g_processLabel, ui.processingLabel);
     if (g_resetButton) SetWindowTextW(g_resetButton, ui.resetButton);
-    if (g_instructionLabel) SetWindowTextW(g_instructionLabel, ui.instruction);
+    if (g_instructionLabel) SetWindowTextW(g_instructionLabel, ui.instruction1);
+    if (g_instructionLabel2) SetWindowTextW(g_instructionLabel2, ui.instruction2);
     if (g_formatHelp) SetWindowTextW(g_formatHelp, ui.formatHelp);
     if (g_compressionLabel) SetWindowTextW(g_compressionLabel, ui.compressionLabel);
     if (g_languageLabel) SetWindowTextW(g_languageLabel, ui.languageLabel);
@@ -985,9 +990,17 @@ void DrawPreviewHint(HDC dc, const RECT& rc) {
     const COLORREF oldTextColor = SetTextColor(dc, RGB(210, 210, 210));
     HGDIOBJ oldFont = nullptr;
     if (g_font) oldFont = SelectObject(dc, g_font);
+    RECT calcRect = rc;
+    const int textHeight = DrawTextW(dc, S().previewHint, -1, &calcRect,
+                                     DT_CENTER | DT_CALCRECT | DT_NOPREFIX);
     RECT textRect = rc;
+    const int rectHeight = rc.bottom - rc.top;
+    if (textHeight > 0 && rectHeight > textHeight) {
+        textRect.top = rc.top + (rectHeight - textHeight) / 2;
+        textRect.bottom = textRect.top + textHeight;
+    }
     DrawTextW(dc, S().previewHint, -1, &textRect,
-              DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+              DT_CENTER | DT_NOPREFIX);
     if (oldFont) SelectObject(dc, oldFont);
     SetTextColor(dc, oldTextColor);
     SetBkMode(dc, oldBkMode);
@@ -1199,7 +1212,7 @@ void LayoutChildControls(HWND hwnd) {
     const int logicalH = std::max(1, MulDiv(client.bottom - client.top, 96, static_cast<int>(g_dpi)));
 
     constexpr int margin = 24;
-    constexpr int previewTop = 137;
+    constexpr int previewTop = 153;
     constexpr int sideWidth = 245;
     constexpr int gap = 24;
     const int leftAvailable = std::max(260, logicalW - margin * 2 - sideWidth - gap);
@@ -1213,7 +1226,7 @@ void LayoutChildControls(HWND hwnd) {
     const int sideW = std::max(sideWidth, logicalW - sideX - margin);
     const int languageAreaWidth = 258;
     const int languageX = std::max(446, logicalW - margin - languageAreaWidth);
-    const bool compact = logicalH < 565;
+    const bool compact = logicalH < 581;
 
     MoveControl(g_openButton, margin, 18, 175, 36);
     MoveControl(g_fileLabel, 214, 20, std::max(160, languageX - 226), 30);
@@ -1222,7 +1235,8 @@ void LayoutChildControls(HWND hwnd) {
     MoveControl(g_processLabel, margin, 68, 78, 24);
     MoveControl(g_modeCombo, 108, 62, 250, 90);
     MoveControl(g_resetButton, 374, 62, 132, 32);
-    MoveControl(g_instructionLabel, margin, 103, logicalW - margin * 2, 26);
+    MoveControl(g_instructionLabel, margin, 103, logicalW - margin * 2, 20);
+    MoveControl(g_instructionLabel2, margin, 124, logicalW - margin * 2, 20);
     MoveControl(g_previewWnd, margin, previewTop, previewW, previewH);
 
     // Compact wrapping information panel: it remains legible at higher DPI
@@ -1231,17 +1245,17 @@ void LayoutChildControls(HWND hwnd) {
     MoveControl(g_saveButton, sideX, previewTop + 34, sideW, 36);
     if (compact) {
         // Compact vertical arrangement for short laptop work areas.
-        MoveControl(g_outputTitle, sideX, 213, sideW, 22);
-        MoveControl(g_outputParams, sideX, 237, sideW, 96);
-        MoveControl(g_formatHelp, sideX, 337, sideW, 44);
-        MoveControl(g_compressionLabel, sideX, 385, sideW, 20);
-        MoveControl(g_compressionCombo, sideX, 408, sideW, 90);
+        MoveControl(g_outputTitle, sideX, previewTop + 76, sideW, 22);
+        MoveControl(g_outputParams, sideX, previewTop + 100, sideW, 96);
+        MoveControl(g_formatHelp, sideX, previewTop + 200, sideW, 44);
+        MoveControl(g_compressionLabel, sideX, previewTop + 248, sideW, 20);
+        MoveControl(g_compressionCombo, sideX, previewTop + 271, sideW, 90);
     } else {
-        MoveControl(g_outputTitle, sideX, 218, sideW, 22);
-        MoveControl(g_outputParams, sideX, 242, sideW, 114);
-        MoveControl(g_formatHelp, sideX, 362, sideW, 68);
-        MoveControl(g_compressionLabel, sideX, 442, sideW, 22);
-        MoveControl(g_compressionCombo, sideX, 466, sideW, 120);
+        MoveControl(g_outputTitle, sideX, previewTop + 81, sideW, 22);
+        MoveControl(g_outputParams, sideX, previewTop + 105, sideW, 114);
+        MoveControl(g_formatHelp, sideX, previewTop + 225, sideW, 68);
+        MoveControl(g_compressionLabel, sideX, previewTop + 305, sideW, 22);
+        MoveControl(g_compressionCombo, sideX, previewTop + 329, sideW, 120);
     }
     MoveControl(g_statusLabel, margin, logicalH - 26,
                 compact ? previewW : logicalW - margin * 2, 22);
@@ -1291,12 +1305,14 @@ void CreateControls(HWND hwnd) {
 
     g_resetButton = make(0, L"BUTTON", S().resetButton, BS_PUSHBUTTON,
                          374, 62, 132, 32, kIdReset);
-    g_instructionLabel = make(0, L"STATIC", S().instruction,
-        staticText, 24, 103, 850, 26, -1);
+    g_instructionLabel = make(0, L"STATIC", S().instruction1,
+        singleLineStatic, 24, 103, 850, 20, -1);
+    g_instructionLabel2 = make(0, L"STATIC", S().instruction2,
+        singleLineStatic, 24, 124, 850, 20, -1);
 
     g_previewWnd = CreateWindowExW(WS_EX_CLIENTEDGE, kPreviewClass, L"",
         WS_CHILD | WS_VISIBLE,
-        ScaleForDpi(24), ScaleForDpi(137), ScaleForDpi(kPreviewW), ScaleForDpi(kPreviewH),
+        ScaleForDpi(24), ScaleForDpi(153), ScaleForDpi(kPreviewW), ScaleForDpi(kPreviewH),
         hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kIdPreview)),
         GetModuleHandleW(nullptr), nullptr);
     if (g_previewWnd) {
@@ -1308,19 +1324,19 @@ void CreateControls(HWND hwnd) {
     }
 
     g_formatCombo = make(0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL,
-                         690, 137, 245, 90, kIdOutputFormat);
+                         690, 153, 245, 90, kIdOutputFormat);
     g_saveButton = make(0, L"BUTTON", S().saveButtonPng, BS_DEFPUSHBUTTON,
-                        690, 171, 245, 36, kIdSave);
+                        690, 187, 245, 36, kIdSave);
     g_outputTitle = make(0, L"STATIC", S().outputTitlePng, singleLineStatic,
-                         690, 218, 245, 22, -1);
+                         690, 234, 245, 22, -1);
     g_outputParams = make(0, L"STATIC", S().outputParamsPng,
-        staticText, 690, 242, 245, 114, -1);
+        staticText, 690, 258, 245, 114, -1);
     g_formatHelp = make(0, L"STATIC", S().formatHelp,
-        staticText, 690, 362, 245, 68, -1);
+        staticText, 690, 378, 245, 68, -1);
     g_compressionLabel = make(0, L"STATIC", S().compressionLabel, singleLineStatic,
-                              690, 442, 245, 22, -1);
+                              690, 458, 245, 22, -1);
     g_compressionCombo = make(0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL,
-                              690, 466, 245, 120, kIdCompression);
+                              690, 482, 245, 120, kIdCompression);
     SendMessageW(g_compressionCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(S().compressionFast));
     SendMessageW(g_compressionCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(S().compressionBalanced));
     SendMessageW(g_compressionCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(S().compressionMax));
@@ -1408,7 +1424,7 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     case WM_GETMINMAXINFO: {
         auto* mmi = reinterpret_cast<MINMAXINFO*>(lParam);
         mmi->ptMinTrackSize.x = ScaleForDpi(780);
-        mmi->ptMinTrackSize.y = ScaleForDpi(490);
+        mmi->ptMinTrackSize.y = ScaleForDpi(500);
         return 0;
     }
     case WM_DESTROY:
@@ -1497,7 +1513,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     const int workH = MulDiv(monitorInfo.rcWork.bottom - monitorInfo.rcWork.top,
                              96, static_cast<int>(initialDpi));
     const int clientW = std::min(965, std::max(780, workW - 48));
-    const int clientH = std::min(690, std::max(440, workH - 64));
+    const int clientH = std::min(706, std::max(456, workH - 64));
 
     RECT rect{0, 0, MulDiv(clientW, static_cast<int>(initialDpi), 96),
                     MulDiv(clientH, static_cast<int>(initialDpi), 96)};
