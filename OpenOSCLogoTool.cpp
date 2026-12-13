@@ -45,13 +45,17 @@ constexpr int kIdCompression = 1006;
 constexpr int kIdAppIcon = 101;
 constexpr int kIdLanguageLabel = 1008;
 constexpr int kIdLanguage = 1007;
+constexpr int kIdOutputFormat = 1009;
 
 enum class UiLanguage { Russian, English };
+enum class OutputFormat { LogoPng = 0, BootRgb = 1 };
 UiLanguage g_language = UiLanguage::English;
+OutputFormat g_outputFormat = OutputFormat::LogoPng;
 
 struct UiStrings {
     const wchar_t* appName;
-    const wchar_t* windowTitle;
+    const wchar_t* windowTitlePng;
+    const wchar_t* windowTitleBootRgb;
     const wchar_t* openButton;
     const wchar_t* noFile;
     const wchar_t* processingLabel;
@@ -59,9 +63,14 @@ struct UiStrings {
     const wchar_t* modeFit;
     const wchar_t* resetButton;
     const wchar_t* instruction;
-    const wchar_t* saveButton;
-    const wchar_t* outputTitle;
-    const wchar_t* outputParams;
+    const wchar_t* formatPng;
+    const wchar_t* formatBootRgb;
+    const wchar_t* saveButtonPng;
+    const wchar_t* saveButtonBootRgb;
+    const wchar_t* outputTitlePng;
+    const wchar_t* outputTitleBootRgb;
+    const wchar_t* outputParamsPng;
+    const wchar_t* outputParamsBootRgb;
     const wchar_t* formatHelp;
     const wchar_t* compressionLabel;
     const wchar_t* compressionFast;
@@ -72,6 +81,8 @@ struct UiStrings {
     const wchar_t* languageEnglish;
     const wchar_t* statusEmptyFormat;
     const wchar_t* statusLoadedFormat;
+    const wchar_t* statusEmptyBootRgb;
+    const wchar_t* statusLoadedBootRgbFormat;
     const wchar_t* previewHint;
     const wchar_t* openFilter;
     const wchar_t* openDialogTitle;
@@ -82,6 +93,8 @@ struct UiStrings {
     const wchar_t* noImageToSave;
     const wchar_t* saveFilter;
     const wchar_t* saveDialogTitle;
+    const wchar_t* saveBootRgbFilter;
+    const wchar_t* saveBootRgbDialogTitle;
     const wchar_t* saveErrorTitle;
     const wchar_t* saveSuccessFormat;
     const wchar_t* zlibInputError;
@@ -106,6 +119,7 @@ const UiStrings& S() {
     static const UiStrings ru{
         L"OpenOSC Logo Tool",
         L"OpenOSC Logo Tool — PNG 320×240",
+        L"OpenOSC Logo Tool — BOOT.RGB 320×240",
         L"Открыть изображение…",
         L"Файл не выбран",
         L"Обработка:",
@@ -113,9 +127,14 @@ const UiStrings& S() {
         L"Вписать целиком (чёрные поля)",
         L"Сбросить кадр",
         L"В режиме кадрирования: перетаскивайте изображение мышью; колесо — масштаб. Файл можно перетащить в область предпросмотра.",
-        L"Сохранить logo.png…",
+        L"logo.png",
+        L"BOOT.RGB",
+        L"Сохранить logo.png",
+        L"Сохранить BOOT.RGB",
         L"Параметры выходного PNG",
+        L"Параметры выходного BOOT.RGB",
         L"320 × 240 RGB24 | Bicubic\nБез Alpha | без Interlace\nDEFLATE: windowBits = 11\nОкно 2 КиБ | PNG filter None",
+        L"320 × 240 RGB565 | Bicubic\nЗаголовок: OSCRGB1 (16 Б)\nCRC32 по пикселям (LE)\nБез сжатия | 150,0 КиБ",
         L"WIC: PNG, JPEG, BMP, GIF, TIFF, ICO и другие.",
         L"Уровень сжатия Zlib:",
         L"Быстрое (1)",
@@ -126,6 +145,8 @@ const UiStrings& S() {
         L"English (EN)",
         L"PNG 320×240 RGB24 | Zlib 2 КиБ | L%d",
         L"%u×%u → 320×240 RGB24 | Zlib L%d",
+        L"BOOT.RGB 320×240 RGB565 | OSCRGB1 | 150 КиБ",
+        L"%u×%u → 320×240 RGB565 | BOOT.RGB",
         L"Нажмите «Открыть изображение» или перетащите файл сюда",
         L"Изображения (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.wdp)\0*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.wdp\0Все файлы (*.*)\0*.*\0\0",
         L"Открыть изображение",
@@ -136,6 +157,8 @@ const UiStrings& S() {
         L"Сначала откройте изображение.",
         L"PNG для OpenOSC (*.png)\0*.png\0\0",
         L"Сохранить совместимый logo.png",
+        L"BOOT.RGB для OpenOSC (*.rgb)\0*.rgb\0Все файлы (*.*)\0*.*\0\0",
+        L"Сохранить совместимый BOOT.RGB",
         L"Ошибка сохранения",
         L"Файл успешно сохранён.\n\n320 × 240\nРазмер: %.1f КБ",
         L"Недопустимый размер данных для Zlib.",
@@ -145,9 +168,9 @@ const UiStrings& S() {
         L"Zlib сформировал заголовок с неподходящим размером окна.",
         L"Нет подготовленного изображения.",
         L"Не удалось создать файл. Проверьте путь и права записи.",
-        L"Ошибка при записи PNG-файла.",
-        L"Не удалось завершить запись PNG-файла.",
-        L"Не удалось закрыть сохранённый PNG-файл.",
+        L"Ошибка при записи файла.",
+        L"Не удалось завершить запись файла.",
+        L"Не удалось закрыть сохранённый файл.",
         L"Не удалось инициализировать COM.",
         L"Не удалось создать Windows Imaging Component (WIC).",
         L"Не удалось создать Direct2D. Предпросмотр будет работать через GDI.",
@@ -158,6 +181,7 @@ const UiStrings& S() {
     static const UiStrings en{
         L"OpenOSC Logo Tool",
         L"OpenOSC Logo Tool — PNG 320×240",
+        L"OpenOSC Logo Tool — BOOT.RGB 320×240",
         L"Open image…",
         L"No file selected",
         L"Mode:",
@@ -165,9 +189,14 @@ const UiStrings& S() {
         L"Fit entire image (black bars)",
         L"Reset crop",
         L"In Fill mode: drag the image to position it; use the mouse wheel to zoom. You can drop an image onto the preview.",
-        L"Save logo.png…",
+        L"logo.png",
+        L"BOOT.RGB",
+        L"Save logo.png",
+        L"Save BOOT.RGB",
         L"Output PNG settings",
+        L"Output BOOT.RGB settings",
         L"320 × 240 RGB24 | Bicubic\nNo alpha | no interlace\nDEFLATE: windowBits = 11\n2 KiB window | PNG filter None",
+        L"320 × 240 RGB565 | Bicubic\nHeader: OSCRGB1 (16 B)\nPixel CRC32 (little-endian)\nUncompressed | 150.0 KiB",
         L"WIC: PNG, JPEG, BMP, GIF, TIFF, ICO and more.",
         L"Zlib compression:",
         L"Fast (1)",
@@ -178,6 +207,8 @@ const UiStrings& S() {
         L"English (EN)",
         L"PNG 320×240 RGB24 | Zlib 2 KiB | L%d",
         L"%u×%u → 320×240 RGB24 | Zlib L%d",
+        L"BOOT.RGB 320×240 RGB565 | OSCRGB1 | 150 KiB",
+        L"%u×%u → 320×240 RGB565 | BOOT.RGB",
         L"Click “Open image” or drop a file here",
         L"Images (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.wdp)\0*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.wdp\0All files (*.*)\0*.*\0\0",
         L"Open image",
@@ -188,6 +219,8 @@ const UiStrings& S() {
         L"Please open an image first.",
         L"OpenOSC PNG (*.png)\0*.png\0\0",
         L"Save compatible logo.png",
+        L"OpenOSC BOOT.RGB (*.rgb)\0*.rgb\0All files (*.*)\0*.*\0\0",
+        L"Save compatible BOOT.RGB",
         L"Save error",
         L"File saved successfully.\n\n320 × 240\nSize: %.1f KB",
         L"Invalid data size for Zlib.",
@@ -197,9 +230,9 @@ const UiStrings& S() {
         L"Zlib produced a header with an unsupported window size.",
         L"There is no prepared image.",
         L"Could not create the file. Check the path and write permissions.",
-        L"An error occurred while writing the PNG file.",
-        L"Could not flush the PNG file to disk.",
-        L"Could not close the saved PNG file.",
+        L"An error occurred while writing the file.",
+        L"Could not flush the file to disk.",
+        L"Could not close the saved file.",
         L"Could not initialize COM.",
         L"Could not create Windows Imaging Component (WIC).",
         L"Could not create Direct2D. The preview will use GDI instead.",
@@ -231,6 +264,7 @@ HWND g_previewWnd = nullptr;
 HWND g_fileLabel = nullptr;
 HWND g_statusLabel = nullptr;
 HWND g_modeCombo = nullptr;
+HWND g_formatCombo = nullptr;
 HWND g_compressionCombo = nullptr;
 HWND g_languageLabel = nullptr;
 HWND g_languageCombo = nullptr;
@@ -276,27 +310,43 @@ void SetControlFont(HWND control) {
 void UpdateStatus() {
     if (!g_statusLabel) return;
     wchar_t text[512]{};
-    if (g_source.empty()) {
-        swprintf_s(text, S().statusEmptyFormat, g_compressionLevel);
+    if (g_outputFormat == OutputFormat::BootRgb) {
+        if (g_source.empty()) {
+            wcscpy_s(text, S().statusEmptyBootRgb);
+        } else {
+            swprintf_s(text, S().statusLoadedBootRgbFormat, g_sourceW, g_sourceH);
+        }
     } else {
-        swprintf_s(text, S().statusLoadedFormat,
-            g_sourceW, g_sourceH, g_compressionLevel);
+        if (g_source.empty()) {
+            swprintf_s(text, S().statusEmptyFormat, g_compressionLevel);
+        } else {
+            swprintf_s(text, S().statusLoadedFormat,
+                g_sourceW, g_sourceH, g_compressionLevel);
+        }
     }
     SetWindowTextW(g_statusLabel, text);
 }
 
+void UpdateOutputFormatUi() {
+    const UiStrings& ui = S();
+    const bool isBootRgb = (g_outputFormat == OutputFormat::BootRgb);
+    if (g_mainWnd) SetWindowTextW(g_mainWnd, isBootRgb ? ui.windowTitleBootRgb : ui.windowTitlePng);
+    if (g_saveButton) SetWindowTextW(g_saveButton, isBootRgb ? ui.saveButtonBootRgb : ui.saveButtonPng);
+    if (g_outputTitle) SetWindowTextW(g_outputTitle, isBootRgb ? ui.outputTitleBootRgb : ui.outputTitlePng);
+    if (g_outputParams) SetWindowTextW(g_outputParams, isBootRgb ? ui.outputParamsBootRgb : ui.outputParamsPng);
+    if (g_compressionLabel) EnableWindow(g_compressionLabel, isBootRgb ? FALSE : TRUE);
+    if (g_compressionCombo) EnableWindow(g_compressionCombo, isBootRgb ? FALSE : TRUE);
+    UpdateStatus();
+}
+
 void ApplyLanguage() {
     const UiStrings& ui = S();
-    if (g_mainWnd) SetWindowTextW(g_mainWnd, ui.windowTitle);
     if (g_openButton) SetWindowTextW(g_openButton, ui.openButton);
     if (g_fileLabel) SetWindowTextW(g_fileLabel,
         g_loadedPath.empty() ? ui.noFile : g_loadedPath.c_str());
     if (g_processLabel) SetWindowTextW(g_processLabel, ui.processingLabel);
     if (g_resetButton) SetWindowTextW(g_resetButton, ui.resetButton);
     if (g_instructionLabel) SetWindowTextW(g_instructionLabel, ui.instruction);
-    if (g_saveButton) SetWindowTextW(g_saveButton, ui.saveButton);
-    if (g_outputTitle) SetWindowTextW(g_outputTitle, ui.outputTitle);
-    if (g_outputParams) SetWindowTextW(g_outputParams, ui.outputParams);
     if (g_formatHelp) SetWindowTextW(g_formatHelp, ui.formatHelp);
     if (g_compressionLabel) SetWindowTextW(g_compressionLabel, ui.compressionLabel);
     if (g_languageLabel) SetWindowTextW(g_languageLabel, ui.languageLabel);
@@ -306,6 +356,12 @@ void ApplyLanguage() {
         SendMessageW(g_modeCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(ui.modeFill));
         SendMessageW(g_modeCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(ui.modeFit));
         SendMessageW(g_modeCombo, CB_SETCURSEL, g_mode, 0);
+    }
+    if (g_formatCombo) {
+        SendMessageW(g_formatCombo, CB_RESETCONTENT, 0, 0);
+        SendMessageW(g_formatCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(ui.formatPng));
+        SendMessageW(g_formatCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(ui.formatBootRgb));
+        SendMessageW(g_formatCombo, CB_SETCURSEL, static_cast<int>(g_outputFormat), 0);
     }
     if (g_compressionCombo) {
         SendMessageW(g_compressionCombo, CB_RESETCONTENT, 0, 0);
@@ -323,7 +379,7 @@ void ApplyLanguage() {
             g_language == UiLanguage::Russian ? 0 : 1, 0);
     }
 
-    UpdateStatus();
+    UpdateOutputFormatUi();
     if (g_previewWnd) InvalidateRect(g_previewWnd, nullptr, FALSE);
 }
 
@@ -619,6 +675,18 @@ bool CompressZlibWindow11(
     return true;
 }
 
+void AppendLe16(std::vector<uint8_t>& out, uint16_t value) {
+    out.push_back(static_cast<uint8_t>(value & 0xFFu));
+    out.push_back(static_cast<uint8_t>((value >> 8) & 0xFFu));
+}
+
+void AppendLe32(std::vector<uint8_t>& out, uint32_t value) {
+    out.push_back(static_cast<uint8_t>(value & 0xFFu));
+    out.push_back(static_cast<uint8_t>((value >> 8) & 0xFFu));
+    out.push_back(static_cast<uint8_t>((value >> 16) & 0xFFu));
+    out.push_back(static_cast<uint8_t>((value >> 24) & 0xFFu));
+}
+
 void AppendBe32(std::vector<uint8_t>& out, uint32_t value) {
     out.push_back(static_cast<uint8_t>(value >> 24));
     out.push_back(static_cast<uint8_t>(value >> 16));
@@ -633,6 +701,53 @@ void AppendChunk(std::vector<uint8_t>& png, const char type[4], const std::vecto
     png.insert(png.end(), payload.begin(), payload.end());
     const uint32_t crc = Crc32(png.data() + crcStart, 4 + payload.size());
     AppendBe32(png, crc);
+}
+
+bool WriteBinaryFile(const std::wstring& path, const std::vector<uint8_t>& data, std::wstring& error) {
+    // Use the wide-character Win32 API: std::ofstream in MinGW does not
+    // accept std::wstring paths, while CreateFileW preserves Unicode paths.
+    HANDLE file = CreateFileW(
+        path.c_str(),
+        GENERIC_WRITE,
+        0,
+        nullptr,
+        CREATE_ALWAYS,
+        FILE_ATTRIBUTE_NORMAL,
+        nullptr);
+
+    if (file == INVALID_HANDLE_VALUE) {
+        error = S().createFileError;
+        return false;
+    }
+
+    size_t fileOffset = 0;
+    while (fileOffset < data.size()) {
+        const DWORD chunkSize = static_cast<DWORD>(
+            std::min<size_t>(data.size() - fileOffset, 0x7FFFFFFFu));
+        DWORD bytesWritten = 0;
+
+        if (!WriteFile(file, data.data() + fileOffset, chunkSize, &bytesWritten, nullptr) ||
+            bytesWritten == 0) {
+            CloseHandle(file);
+            error = S().writeFileError;
+            return false;
+        }
+
+        fileOffset += bytesWritten;
+    }
+
+    if (!FlushFileBuffers(file)) {
+        CloseHandle(file);
+        error = S().flushFileError;
+        return false;
+    }
+
+    if (!CloseHandle(file)) {
+        error = S().closeFileError;
+        return false;
+    }
+
+    return true;
 }
 
 bool SaveOpenOscPng(const std::wstring& path, std::wstring& error) {
@@ -677,50 +792,42 @@ bool SaveOpenOscPng(const std::wstring& path, std::wstring& error) {
     AppendChunk(png, "IDAT", zlib);
     AppendChunk(png, "IEND", {});
 
-    // Use the wide-character Win32 API: std::ofstream in MinGW does not
-    // accept std::wstring paths, while CreateFileW preserves Unicode paths.
-    HANDLE file = CreateFileW(
-        path.c_str(),
-        GENERIC_WRITE,
-        0,
-        nullptr,
-        CREATE_ALWAYS,
-        FILE_ATTRIBUTE_NORMAL,
-        nullptr);
+    return WriteBinaryFile(path, png, error);
+}
 
-    if (file == INVALID_HANDLE_VALUE) {
-        error = S().createFileError;
+bool SaveOpenOscBootRgb(const std::wstring& path, std::wstring& error) {
+    if (g_preview.size() != static_cast<size_t>(kOutW) * kOutH * 4) {
+        error = S().noPreparedImageError;
         return false;
     }
 
-    size_t fileOffset = 0;
-    while (fileOffset < png.size()) {
-        const DWORD chunkSize = static_cast<DWORD>(
-            std::min<size_t>(png.size() - fileOffset, 0x7FFFFFFFu));
-        DWORD bytesWritten = 0;
-
-        if (!WriteFile(file, png.data() + fileOffset, chunkSize, &bytesWritten, nullptr) ||
-            bytesWritten == 0) {
-            CloseHandle(file);
-            error = S().writeFileError;
-            return false;
+    // OpenOSC BOOT.RGB format: 16-byte header ("OSCRGB1\0", uint16 width,
+    // uint16 height, uint32 CRC32 of pixel data) followed by 320x240 RGB565 LE pixels.
+    std::vector<uint8_t> pixels;
+    pixels.reserve(static_cast<size_t>(kOutW) * kOutH * 2);
+    for (int y = 0; y < kOutH; ++y) {
+        for (int x = 0; x < kOutW; ++x) {
+            const size_t p = (static_cast<size_t>(y) * kOutW + x) * 4;
+            const uint16_t r = g_preview[p + 2];
+            const uint16_t g = g_preview[p + 1];
+            const uint16_t b = g_preview[p + 0];
+            const uint16_t rgb565 = static_cast<uint16_t>(
+                ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+            AppendLe16(pixels, rgb565);
         }
-
-        fileOffset += bytesWritten;
     }
 
-    if (!FlushFileBuffers(file)) {
-        CloseHandle(file);
-        error = S().flushFileError;
-        return false;
-    }
+    const uint32_t crc = Crc32(pixels.data(), pixels.size());
+    std::vector<uint8_t> out;
+    out.reserve(16 + pixels.size());
+    const uint8_t magic[8] = {'O', 'S', 'C', 'R', 'G', 'B', '1', '\0'};
+    out.insert(out.end(), std::begin(magic), std::end(magic));
+    AppendLe16(out, static_cast<uint16_t>(kOutW));
+    AppendLe16(out, static_cast<uint16_t>(kOutH));
+    AppendLe32(out, crc);
+    out.insert(out.end(), pixels.begin(), pixels.end());
 
-    if (!CloseHandle(file)) {
-        error = S().closeFileError;
-        return false;
-    }
-
-    return true;
+    return WriteBinaryFile(path, out, error);
 }
 
 void ChooseAndLoadImage(HWND owner) {
@@ -785,30 +892,36 @@ void ChooseAndSave(HWND owner) {
         MessageBoxW(owner, S().noImageToSave, S().appName, MB_ICONINFORMATION | MB_OK);
         return;
     }
+    const bool isBootRgb = (g_outputFormat == OutputFormat::BootRgb);
     std::vector<wchar_t> filename(32768, L'\0');
-    wcscpy_s(filename.data(), filename.size(), L"logo.png");
+    wcscpy_s(filename.data(), filename.size(), isBootRgb ? L"BOOT.RGB" : L"logo.png");
     OPENFILENAMEW ofn{};
     ofn.lStructSize = sizeof(ofn);
     ofn.hwndOwner = owner;
-    ofn.lpstrFilter = S().saveFilter;
+    ofn.lpstrFilter = isBootRgb ? S().saveBootRgbFilter : S().saveFilter;
     ofn.lpstrFile = filename.data();
     ofn.nMaxFile = static_cast<DWORD>(filename.size());
-    ofn.lpstrDefExt = L"png";
+    ofn.lpstrDefExt = isBootRgb ? L"RGB" : L"png";
     ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
-    ofn.lpstrTitle = S().saveDialogTitle;
+    ofn.lpstrTitle = isBootRgb ? S().saveBootRgbDialogTitle : S().saveDialogTitle;
     if (!GetSaveFileNameW(&ofn)) return;
 
     std::wstring path = filename.data();
     const size_t slash = path.find_last_of(L"\\/");
     const size_t dot = path.find_last_of(L'.');
-    if (dot == std::wstring::npos || (slash != std::wstring::npos && dot < slash)) path += L".png";
+    if (dot == std::wstring::npos || (slash != std::wstring::npos && dot < slash)) {
+        path += isBootRgb ? L".RGB" : L".png";
+    }
 
     // Final export uses high-quality bicubic Catmull-Rom resampling.
     // The live preview remains GPU-rendered with fast linear interpolation.
     RenderFinalOutput();
 
     std::wstring error;
-    if (!SaveOpenOscPng(path, error)) {
+    const bool saved = isBootRgb
+        ? SaveOpenOscBootRgb(path, error)
+        : SaveOpenOscPng(path, error);
+    if (!saved) {
         MessageBoxW(owner, error.c_str(), S().saveErrorTitle, MB_ICONERROR | MB_OK);
         return;
     }
@@ -1114,20 +1227,21 @@ void LayoutChildControls(HWND hwnd) {
 
     // Compact wrapping information panel: it remains legible at higher DPI
     // and fits the shorter work areas common on high-DPI laptop screens.
-    MoveControl(g_saveButton, sideX, previewTop, sideW, 36);
+    MoveControl(g_formatCombo, sideX, previewTop, sideW, 90);
+    MoveControl(g_saveButton, sideX, previewTop + 34, sideW, 36);
     if (compact) {
         // Compact vertical arrangement for short laptop work areas.
-        MoveControl(g_outputTitle, sideX, 178, sideW, 22);
-        MoveControl(g_outputParams, sideX, 201, sideW, 76);
-        MoveControl(g_formatHelp, sideX, 280, sideW, 38);
-        MoveControl(g_compressionLabel, sideX, 321, sideW, 20);
-        MoveControl(g_compressionCombo, sideX, 344, sideW, 90);
+        MoveControl(g_outputTitle, sideX, 213, sideW, 22);
+        MoveControl(g_outputParams, sideX, 237, sideW, 96);
+        MoveControl(g_formatHelp, sideX, 337, sideW, 44);
+        MoveControl(g_compressionLabel, sideX, 385, sideW, 20);
+        MoveControl(g_compressionCombo, sideX, 408, sideW, 90);
     } else {
-        MoveControl(g_outputTitle, sideX, 182, sideW, 22);
-        MoveControl(g_outputParams, sideX, 206, sideW, 100);
-        MoveControl(g_formatHelp, sideX, 311, sideW, 76);
-        MoveControl(g_compressionLabel, sideX, 393, sideW, 22);
-        MoveControl(g_compressionCombo, sideX, 417, sideW, 120);
+        MoveControl(g_outputTitle, sideX, 218, sideW, 22);
+        MoveControl(g_outputParams, sideX, 242, sideW, 114);
+        MoveControl(g_formatHelp, sideX, 362, sideW, 68);
+        MoveControl(g_compressionLabel, sideX, 442, sideW, 22);
+        MoveControl(g_compressionCombo, sideX, 466, sideW, 120);
     }
     MoveControl(g_statusLabel, margin, logicalH - 26,
                 compact ? previewW : logicalW - margin * 2, 22);
@@ -1193,18 +1307,20 @@ void CreateControls(HWND hwnd) {
         DragAcceptFiles(g_previewWnd, TRUE);
     }
 
-    g_saveButton = make(0, L"BUTTON", S().saveButton, BS_DEFPUSHBUTTON,
-                        690, 137, 190, 36, kIdSave);
-    g_outputTitle = make(0, L"STATIC", S().outputTitle, singleLineStatic,
-                         690, 182, 190, 22, -1);
-    g_outputParams = make(0, L"STATIC", S().outputParams,
-        staticText, 690, 206, 190, 100, -1);
+    g_formatCombo = make(0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL,
+                         690, 137, 190, 90, kIdOutputFormat);
+    g_saveButton = make(0, L"BUTTON", S().saveButtonPng, BS_DEFPUSHBUTTON,
+                        690, 171, 190, 36, kIdSave);
+    g_outputTitle = make(0, L"STATIC", S().outputTitlePng, singleLineStatic,
+                         690, 218, 190, 22, -1);
+    g_outputParams = make(0, L"STATIC", S().outputParamsPng,
+        staticText, 690, 242, 190, 114, -1);
     g_formatHelp = make(0, L"STATIC", S().formatHelp,
-        staticText, 690, 311, 190, 76, -1);
+        staticText, 690, 362, 190, 68, -1);
     g_compressionLabel = make(0, L"STATIC", S().compressionLabel, singleLineStatic,
-                              690, 393, 190, 22, -1);
+                              690, 442, 190, 22, -1);
     g_compressionCombo = make(0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL,
-                              690, 417, 190, 120, kIdCompression);
+                              690, 466, 190, 120, kIdCompression);
     SendMessageW(g_compressionCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(S().compressionFast));
     SendMessageW(g_compressionCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(S().compressionBalanced));
     SendMessageW(g_compressionCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(S().compressionMax));
@@ -1264,6 +1380,12 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             g_zoom = 1.0;
             g_panX = g_panY = 0.5;
             RenderPreview();
+            return 0;
+        }
+        if (id == kIdOutputFormat && code == CBN_SELCHANGE) {
+            const LRESULT selected = SendMessageW(g_formatCombo, CB_GETCURSEL, 0, 0);
+            g_outputFormat = (selected == 1) ? OutputFormat::BootRgb : OutputFormat::LogoPng;
+            UpdateOutputFormatUi();
             return 0;
         }
         if (id == kIdCompression && code == CBN_SELCHANGE) {
@@ -1390,7 +1512,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     const int x = static_cast<int>(monitorInfo.rcWork.left) + xOffset;
     const int y = static_cast<int>(monitorInfo.rcWork.top) + yOffset;
 
-    g_mainWnd = CreateWindowExW(0, kMainClass, S().windowTitle,
+    g_mainWnd = CreateWindowExW(0, kMainClass, S().windowTitlePng,
         mainStyle, x, y, windowW, windowH,
         nullptr, nullptr, instance, nullptr);
     if (!g_mainWnd) {
