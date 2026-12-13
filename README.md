@@ -18,9 +18,10 @@ OpenOSC Logo Tool — небольшая Windows-программа для по�
 
 ### Прошивка с поддержкой Custom Boot Logo
 
-Для использования пользовательского загрузочного логотипа необходима версия OpenOSC Firmware с поддержкой Custom Boot Logo.
+Для использования пользовательского загрузочного логотипа необходима версия OpenOSC Firmware с поддержкой соответствующего формата:
 
-Скачать совместимую прошивку можно на странице [**[OpenOSC Releases](https://github.com/extrimexxx/OpenOSC/releases)**](https://github.com/extrimexxx/OpenOSC/releases).
+- **BOOT.RGB** — поддерживается начиная с версии **OpenOSC 0.23.21**. Скачать официальную прошивку можно на странице [**OpenOSC Releases**](https://github.com/bve/OpenOSC/releases).
+- **logo.png** — необходима версия OpenOSC Firmware с поддержкой функции **logo.png** Custom Boot Logo. Скачать совместимую прошивку можно на странице [**OpenOSC Releases**](https://github.com/extrimexxx/OpenOSC/releases).
 
 ### Возможности
 
@@ -123,9 +124,10 @@ is available on the [GitHub Releases](https://github.com/extrimexxx/OpenOSCLogoT
 
 ### Firmware with Custom Boot Logo Support
 
-To use a custom boot logo, you need an OpenOSC Firmware version that supports the Custom Boot Logo feature.
+To use a custom boot logo, you need an OpenOSC Firmware version that supports the corresponding format:
 
-Download a compatible firmware version from the [**[OpenOSC Releases](https://github.com/extrimexxx/OpenOSC/releases)**](https://github.com/extrimexxx/OpenOSC/releases) page.
+- **BOOT.RGB** — supported starting from **OpenOSC 0.23.21**. Download the official firmware from the [**OpenOSC Releases**](https://github.com/bve/OpenOSC/releases) page.
+- **logo.png** — requires an OpenOSC Firmware version with **logo.png** Custom Boot Logo support. Download a compatible firmware version from the [**OpenOSC Releases**](https://github.com/extrimexxx/OpenOSC/releases) page.
 
 ### Features
 
