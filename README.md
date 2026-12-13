@@ -1,4 +1,4 @@
-# OpenOSC Logo Tool 1.5.0
+# OpenOSC Logo Tool 1.5.1
 
 [Русский](#русский) · [English](#english)
 ## Русский
