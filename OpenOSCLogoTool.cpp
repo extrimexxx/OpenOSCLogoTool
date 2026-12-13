@@ -1200,7 +1200,7 @@ void LayoutChildControls(HWND hwnd) {
 
     constexpr int margin = 24;
     constexpr int previewTop = 137;
-    constexpr int sideWidth = 190;
+    constexpr int sideWidth = 245;
     constexpr int gap = 24;
     const int leftAvailable = std::max(260, logicalW - margin * 2 - sideWidth - gap);
     const int heightAvailable = std::max(180, logicalH - previewTop - 48);
@@ -1210,7 +1210,7 @@ void LayoutChildControls(HWND hwnd) {
     const int previewW = std::max(240, std::min({640, leftAvailable, (heightAvailable * 4) / 3}));
     const int previewH = (previewW * 3) / 4;
     const int sideX = margin + previewW + gap;
-    const int sideW = std::max(160, logicalW - sideX - margin);
+    const int sideW = std::max(sideWidth, logicalW - sideX - margin);
     const int languageAreaWidth = 258;
     const int languageX = std::max(446, logicalW - margin - languageAreaWidth);
     const bool compact = logicalH < 565;
@@ -1308,19 +1308,19 @@ void CreateControls(HWND hwnd) {
     }
 
     g_formatCombo = make(0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL,
-                         690, 137, 190, 90, kIdOutputFormat);
+                         690, 137, 245, 90, kIdOutputFormat);
     g_saveButton = make(0, L"BUTTON", S().saveButtonPng, BS_DEFPUSHBUTTON,
-                        690, 171, 190, 36, kIdSave);
+                        690, 171, 245, 36, kIdSave);
     g_outputTitle = make(0, L"STATIC", S().outputTitlePng, singleLineStatic,
-                         690, 218, 190, 22, -1);
+                         690, 218, 245, 22, -1);
     g_outputParams = make(0, L"STATIC", S().outputParamsPng,
-        staticText, 690, 242, 190, 114, -1);
+        staticText, 690, 242, 245, 114, -1);
     g_formatHelp = make(0, L"STATIC", S().formatHelp,
-        staticText, 690, 362, 190, 68, -1);
+        staticText, 690, 362, 245, 68, -1);
     g_compressionLabel = make(0, L"STATIC", S().compressionLabel, singleLineStatic,
-                              690, 442, 190, 22, -1);
+                              690, 442, 245, 22, -1);
     g_compressionCombo = make(0, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL,
-                              690, 466, 190, 120, kIdCompression);
+                              690, 466, 245, 120, kIdCompression);
     SendMessageW(g_compressionCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(S().compressionFast));
     SendMessageW(g_compressionCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(S().compressionBalanced));
     SendMessageW(g_compressionCombo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(S().compressionMax));
@@ -1407,8 +1407,8 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     }
     case WM_GETMINMAXINFO: {
         auto* mmi = reinterpret_cast<MINMAXINFO*>(lParam);
-        mmi->ptMinTrackSize.x = ScaleForDpi(720);
-        mmi->ptMinTrackSize.y = ScaleForDpi(470);
+        mmi->ptMinTrackSize.x = ScaleForDpi(780);
+        mmi->ptMinTrackSize.y = ScaleForDpi(490);
         return 0;
     }
     case WM_DESTROY:
@@ -1496,7 +1496,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                              96, static_cast<int>(initialDpi));
     const int workH = MulDiv(monitorInfo.rcWork.bottom - monitorInfo.rcWork.top,
                              96, static_cast<int>(initialDpi));
-    const int clientW = std::min(910, std::max(720, workW - 48));
+    const int clientW = std::min(965, std::max(780, workW - 48));
     const int clientH = std::min(690, std::max(440, workH - 64));
 
     RECT rect{0, 0, MulDiv(clientW, static_cast<int>(initialDpi), 96),
